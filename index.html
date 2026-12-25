@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>ATLAS APP</title>
+<style>
+:root{--red:#e32636;--bg:#080808;--panel:#151515;--muted:#a4a4a4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
+header{padding:24px 18px 18px;background:linear-gradient(160deg,#1d080b,#080808 65%);border-bottom:1px solid #292929}
+.brand{display:flex;align-items:center;gap:13px}.brand img{width:58px;height:58px;object-fit:cover;border-radius:12px;background:#000}
+h1{font-size:24px;letter-spacing:3px;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:5px}
+main{padding:18px;max-width:700px;margin:auto}.welcome{font-size:21px;font-weight:700;margin:8px 0}
+.desc{color:var(--muted);font-size:13px;line-height:1.5}
+.search{width:100%;margin:18px 0;padding:14px;border-radius:12px;border:1px solid #333;background:#121212;color:white;font-size:14px}
+.section{display:flex;justify-content:space-between;align-items:center;margin:22px 0 12px}
+.section h2{font-size:17px;margin:0}.tag{font-size:11px;color:#ff8790;background:#351217;padding:6px 9px;border-radius:20px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.item{background:var(--panel);border:1px solid #292929;border-radius:14px;padding:14px;min-height:145px}
+.item .symbol{height:62px;border-radius:10px;background:linear-gradient(135deg,#292929,#111);display:grid;place-items:center;font-size:27px;margin-bottom:11px}
+.item strong{display:block;font-size:14px}.item small{display:block;color:var(--muted);margin-top:5px}
+.price{color:#ff6874;font-weight:700;margin-top:12px;font-size:14px}
+nav{position:sticky;bottom:0;background:#101010;border-top:1px solid #292929;display:flex;justify-content:space-around;padding:13px 5px;color:#bbb;font-size:11px}
+nav span:first-child{color:#ff6874}
+.notice{margin-top:18px;padding:13px;border:1px solid #443033;border-radius:12px;color:#c9bfc0;font-size:12px;line-height:1.5}
+</style>
+</head>
+<body>
+<header><div class="brand"><img src="atlas-logo.jpg" alt="Logo da aranha ATLAS"><div><h1>ATLAS APP</h1><div class="sub">MARKETPLACE • COLAPSO</div></div></div></header>
+<main>
+<div class="welcome">Bem-vindo ao ATLAS</div>
+<div class="desc">Explore itens, acompanhe sua coleção e descubra novidades do universo COLAPSO.</div>
+<input class="search" placeholder="⌕  Buscar itens..." aria-label="Buscar itens">
+<div class="section"><h2>Vitrine</h2><span class="tag">DEMONSTRAÇÃO</span></div>
+<div class="grid">
+<div class="item"><div class="symbol">✦</div><strong>Visual Eclipse</strong><small>Personalização • Exemplo</small><div class="price">Preço a definir</div></div>
+<div class="item"><div class="symbol">◈</div><strong>Skin Nebulosa</strong><small>Visual • Exemplo</small><div class="price">Preço a definir</div></div>
+<div class="item"><div class="symbol">⬡</div><strong>Emblema Atlas</strong><small>Emblema • Exemplo</small><div class="price">Preço a definir</div></div>
+<div class="item"><div class="symbol">✧</div><strong>Pacote Sombrio</strong><small>Personalização • Exemplo</small><div class="price">Preço a definir</div></div>
+</div>
+<div class="notice">Esta é a primeira versão visual. Ainda não há pagamentos, contas, anúncios reais nem transferência de itens. Essas funções dependem da integração oficial com os servidores do jogo COLAPSO.</div>
+</main>
+<nav><span>⌂ Início</span><span>▦ Catálogo</span><span>♡ Coleção</span><span>◉ Perfil</span></nav>
+</body></html>
