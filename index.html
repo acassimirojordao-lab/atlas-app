@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080808">
-<title>ATLAS</title>
+<title>ATLAS APP</title>
 <style>
 :root{--red:#e32636;--bg:#080808;--panel:#151515;--muted:#a4a4a4}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
@@ -21,185 +21,40 @@ main{padding:18px;max-width:700px;margin:auto}.welcome{font-size:21px;font-weigh
 .item .symbol{height:62px;border-radius:10px;background:linear-gradient(135deg,#292929,#111);display:grid;place-items:center;font-size:27px;margin-bottom:11px}
 .item strong{display:block;font-size:14px}.item small{display:block;color:var(--muted);margin-top:5px}
 .price{color:#ff6874;font-weight:700;margin-top:12px;font-size:14px}
-header{display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative}
-#menu-btn{background:none;border:1px solid #333;border-radius:10px;color:#fff;font-size:24px;width:46px;height:46px;flex:none}
-#menu{position:absolute;right:18px;top:100%;z-index:10;min-width:190px;background:#151515;border:1px solid #333;border-radius:12px;overflow:hidden}
-#menu[hidden]{display:none}
-#menu button{display:block;width:100%;padding:15px 18px;background:none;border:0;border-bottom:1px solid #292929;color:#ddd;font-size:15px;text-align:left}
-#aviso{font-size:13px;color:#ff8790;margin:10px 0 0}#aviso:empty{display:none}
+nav{position:sticky;bottom:0;background:#101010;border-top:1px solid #292929;display:flex;justify-content:space-around;padding:13px 5px;color:#bbb;font-size:11px}
+nav span:first-child{color:#ff6874}
 .notice{margin-top:18px;padding:13px;border:1px solid #443033;border-radius:12px;color:#c9bfc0;font-size:12px;line-height:1.5}
 .auth{display:grid;gap:10px;margin-top:18px}.auth[hidden],.auth button[hidden]{display:none}
 .auth button{padding:13px;border:0;border-radius:12px;font-weight:700;font-size:14px;color:#fff;background:#333}
 #google{background:#fff;color:#111}#facebook{background:#1877f2}
 #status{font-size:13px;color:var(--muted);text-align:center;margin:0}
-.tela[hidden],.vazio[hidden],.item[hidden],#perfil-dados[hidden]{display:none}
-.item{position:relative}
-.fav{position:absolute;top:20px;right:20px;width:40px;height:40px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:20px}
-.fav[aria-pressed="true"]{color:#ff6874}
-.filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-.filtros button{padding:9px 14px;border-radius:20px;border:1px solid #333;background:#121212;color:#ccc}
-.filtros button[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
-.vazio{color:var(--muted);font-size:13px;text-align:center;padding:30px 10px}
-#perfil-dados{text-align:center;margin-top:18px}
-#foto{width:96px;height:96px;border-radius:50%;object-fit:cover;background:#222}
-#perfil-dados strong{display:block;font-size:19px;margin-top:10px}
-#perfil-dados span{display:block;color:var(--muted);font-size:13px;margin-top:4px;overflow-wrap:anywhere}
-.atalho{width:100%;margin-top:14px;padding:13px;border-radius:12px;border:1px solid #333;background:#151515;color:#fff;font-weight:700}
-#google,#facebook{display:flex;align-items:center;justify-content:center;gap:10px}
-#google[hidden],#facebook[hidden]{display:none}
-.comprar{width:100%;margin-top:10px;padding:10px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:700}
-.numeros{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
-.numeros div{background:var(--panel);border:1px solid #292929;border-radius:14px;padding:16px 8px;color:var(--muted);font-size:12px}
-.numeros b{display:block;color:#fff;font-size:28px;margin-bottom:5px}
-#perfil-dados .section{text-align:left}
-.linha-nome{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px}
-#perfil-dados .linha-nome strong{margin:0;min-width:0;overflow-wrap:anywhere}
-#editar-nome{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid #333;background:#151515;color:#fff;font-size:17px}
-#form-nome{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#form-nome[hidden],.linha-nome[hidden]{display:none}
-#form-nome input{grid-column:1/-1;width:100%;padding:13px;border-radius:12px;border:1px solid #444;background:#121212;color:#fff;font-size:16px;text-align:center}
-#form-nome button{padding:12px;border:0;border-radius:12px;background:#333;color:#fff;font-weight:700}
-#form-nome button[type="submit"]{background:var(--red)}
-#aviso-nome{color:#ff8790}
 </style>
 </head>
 <body>
-<header><div class="brand"><img src="atlas-logo.jpg" alt="Logo da aranha ATLAS"><div><h1>ATLAS</h1><div class="sub">MARKETPLACE</div></div></div>
-<button id="menu-btn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu">☰</button>
-<nav id="menu" hidden>
-<button type="button" data-ir="inicio">⌂ Início</button>
-<button type="button" data-ir="catalogo">▦ Catálogo</button>
-<button type="button" data-ir="colecao">♡ Coleção</button>
-<button type="button" data-ir="perfil">◉ Perfil</button>
-</nav>
-</header>
+<header><div class="brand"><img src="atlas-logo.jpg" alt="Logo da aranha ATLAS"><div><h1>ATLAS APP</h1><div class="sub">MARKETPLACE • COLAPSO</div></div></div></header>
 <main>
-<section class="tela" id="inicio">
 <div class="welcome">Bem-vindo ao ATLAS</div>
 <div class="desc">Explore itens, acompanhe sua coleção e descubra novidades do universo COLAPSO.</div>
-<button class="atalho" type="button" data-ir="catalogo">Ver catálogo</button>
-<div class="section"><h2>Vitrine</h2><span class="tag">DEMONSTRAÇÃO</span></div>
-<div class="grid" id="vitrine"></div>
-<div class="notice">Esta é a primeira versão visual. Ainda não há pagamentos, anúncios reais nem transferência de itens. Essas funções dependem da integração oficial com os servidores do jogo COLAPSO.</div>
-</section>
-<section class="tela" id="catalogo" hidden>
-<div class="section"><h2>Catálogo</h2><span class="tag">DEMONSTRAÇÃO</span></div>
-<input class="search" id="busca" placeholder="⌕  Buscar itens..." aria-label="Buscar itens">
-<div class="filtros">
-<button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
-<button type="button" data-filtro="jogo" aria-pressed="false">Jogo</button>
-<button type="button" data-filtro="personalizacao" aria-pressed="false">Personalização</button>
-<button type="button" data-filtro="visual" aria-pressed="false">Visual</button>
-<button type="button" data-filtro="emblema" aria-pressed="false">Emblema</button>
-</div>
-<div class="grid" id="lista">
-<div class="item" data-id="jogo" data-cat="jogo"><div class="symbol">🎮</div><button class="fav" type="button" aria-pressed="false" aria-label="Guardar Jogo COLAPSO na coleção">♡</button><strong>Jogo COLAPSO</strong><small>Jogo completo</small><div class="price">Preço a definir</div><button class="comprar" type="button">Comprar</button></div>
-<div class="item" data-id="eclipse" data-cat="personalizacao"><div class="symbol">✦</div><button class="fav" type="button" aria-pressed="false" aria-label="Guardar Visual Eclipse na coleção">♡</button><strong>Visual Eclipse</strong><small>Personalização • Exemplo</small><div class="price">Preço a definir</div><button class="comprar" type="button">Comprar</button></div>
-<div class="item" data-id="nebulosa" data-cat="visual"><div class="symbol">◈</div><button class="fav" type="button" aria-pressed="false" aria-label="Guardar Skin Nebulosa na coleção">♡</button><strong>Skin Nebulosa</strong><small>Visual • Exemplo</small><div class="price">Preço a definir</div><button class="comprar" type="button">Comprar</button></div>
-<div class="item" data-id="emblema" data-cat="emblema"><div class="symbol">⬡</div><button class="fav" type="button" aria-pressed="false" aria-label="Guardar Emblema Atlas na coleção">♡</button><strong>Emblema Atlas</strong><small>Emblema • Exemplo</small><div class="price">Preço a definir</div><button class="comprar" type="button">Comprar</button></div>
-<div class="item" data-id="sombrio" data-cat="personalizacao"><div class="symbol">✧</div><button class="fav" type="button" aria-pressed="false" aria-label="Guardar Pacote Sombrio na coleção">♡</button><strong>Pacote Sombrio</strong><small>Personalização • Exemplo</small><div class="price">Preço a definir</div><button class="comprar" type="button">Comprar</button></div>
-</div>
-<p class="vazio" id="sem-busca" hidden>Nenhum item encontrado.</p>
-</section>
-<section class="tela" id="colecao" hidden>
-<div class="section"><h2>Minha coleção</h2></div>
-<div class="grid" id="guardados"></div>
-<p class="vazio" id="sem-guardados">Toque no ♡ de um item para guardar aqui.</p>
-<div class="desc">A coleção fica salva só neste aparelho.</div>
-</section>
-<section class="tela" id="perfil" hidden>
-<div class="section"><h2>Meu perfil</h2></div>
-<div id="perfil-dados" hidden><img id="foto" alt="Sua foto" referrerpolicy="no-referrer"><div class="linha-nome" id="linha-nome"><strong id="nome"></strong><button id="editar-nome" type="button" aria-label="Editar nome">✏️</button></div>
-<form id="form-nome" hidden><input id="novo-nome" maxlength="30" aria-label="Novo nome de exibição" autocomplete="nickname"><button id="cancelar-nome" type="button">Cancelar</button><button id="salvar-nome" type="submit">Salvar</button></form>
-<span id="aviso-nome" role="status"></span><span id="email"></span><span id="via"></span>
-<div class="numeros">
-<div><b id="horas">—</b>Horas de jogo</div>
-<div><b id="total-skins">—</b>Skins na conta</div>
-</div>
-<div class="section"><h2>Conquistas</h2></div>
-<div id="conquistas" class="notice">Aguardando conexão com o jogo.</div>
-</div>
 <div class="auth">
-<button id="google" type="button"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="20" height="20" onerror="this.remove()">Entrar com Google</button>
-<button id="facebook" type="button"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/facebook.svg" alt="" width="20" height="20" onerror="this.remove()">Entrar com Facebook</button>
+<button id="google" type="button">Entrar com Google</button>
+<button id="facebook" type="button">Entrar com Facebook</button>
 <button id="sair" type="button" hidden>Sair</button>
 <p id="status" role="status"></p>
 </div>
-</section>
+<input class="search" placeholder="⌕  Buscar itens..." aria-label="Buscar itens">
+<div class="section"><h2>Vitrine</h2><span class="tag">DEMONSTRAÇÃO</span></div>
+<div class="grid">
+<div class="item"><div class="symbol">✦</div><strong>Visual Eclipse</strong><small>Personalização • Exemplo</small><div class="price">Preço a definir</div></div>
+<div class="item"><div class="symbol">◈</div><strong>Skin Nebulosa</strong><small>Visual • Exemplo</small><div class="price">Preço a definir</div></div>
+<div class="item"><div class="symbol">⬡</div><strong>Emblema Atlas</strong><small>Emblema • Exemplo</small><div class="price">Preço a definir</div></div>
+<div class="item"><div class="symbol">✧</div><strong>Pacote Sombrio</strong><small>Personalização • Exemplo</small><div class="price">Preço a definir</div></div>
+</div>
+<div class="notice">Esta é a primeira versão visual. Ainda não há pagamentos, anúncios reais nem transferência de itens. Essas funções dependem da integração oficial com os servidores do jogo COLAPSO.</div>
 </main>
-<script>
-const $$ = sel => document.querySelectorAll(sel), pega = id => document.getElementById(id);
-const menu = pega("menu"), botao = pega("menu-btn");
-function mostrarMenu(abrir) { menu.hidden = !abrir; botao.setAttribute("aria-expanded", abrir); }
-botao.onclick = e => { e.stopPropagation(); mostrarMenu(menu.hidden); };
-document.addEventListener("click", e => { if (!menu.contains(e.target)) mostrarMenu(false); });
-
-// Telas: o endereço muda (#perfil etc.), então o botão Voltar do celular funciona
-function abrirTela() {
-  const id = location.hash.slice(1);
-  const tela = ["catalogo", "colecao", "perfil"].includes(id) ? id : "inicio";
-  $$(".tela").forEach(t => t.hidden = t.id !== tela);
-  mostrarMenu(false);
-  window.scrollTo(0, 0);
-}
-$$("[data-ir]").forEach(b => b.onclick = () => { mostrarMenu(false); location.hash = b.dataset.ir; });
-window.addEventListener("hashchange", abrirTela);
-
-// Coleção
-let guardados = [];
-try { const g = JSON.parse(localStorage.getItem("atlas-colecao")); if (Array.isArray(g)) guardados = g; } catch {}
-const itens = [...$$("#lista .item")];
-function copia(item) { const c = item.cloneNode(true); c.hidden = false; return c; }
-function desenhar() {
-  itens.forEach(i => marcar(i));
-  pega("vitrine").replaceChildren(...itens.map(copia));
-  const meus = itens.filter(i => guardados.includes(i.dataset.id));
-  pega("guardados").replaceChildren(...meus.map(copia));
-  pega("sem-guardados").hidden = meus.length > 0;
-}
-function marcar(item) {
-  const tem = guardados.includes(item.dataset.id), f = item.querySelector(".fav");
-  f.setAttribute("aria-pressed", tem);
-  f.textContent = tem ? "♥" : "♡";
-}
-document.addEventListener("click", e => {
-  const f = e.target.closest(".fav");
-  if (!f) return;
-  const id = f.closest(".item").dataset.id;
-  guardados = guardados.includes(id) ? guardados.filter(x => x !== id) : [...guardados, id];
-  try { localStorage.setItem("atlas-colecao", JSON.stringify(guardados)); } catch {}
-  desenhar();
-});
-
-// Compra: ainda sem pagamento de verdade
-document.addEventListener("click", e => {
-  const c = e.target.closest(".comprar");
-  if (!c) return;
-  c.textContent = "Vendas em breve";
-  setTimeout(() => c.textContent = "Comprar", 2000);
-});
-
-// Busca e filtros
-let filtro = "todos";
-const limpo = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-function filtrar() {
-  const termo = limpo(pega("busca").value.trim());
-  itens.forEach(i => i.hidden = !((filtro === "todos" || i.dataset.cat === filtro) && limpo(i.querySelector("strong").textContent).includes(termo)));
-  pega("sem-busca").hidden = itens.some(i => !i.hidden);
-}
-pega("busca").oninput = filtrar;
-$$("[data-filtro]").forEach(b => b.onclick = () => {
-  filtro = b.dataset.filtro;
-  $$("[data-filtro]").forEach(x => x.setAttribute("aria-pressed", x === b));
-  filtrar();
-});
-
-desenhar();
-abrirTela();
-</script>
+<nav><span>⌂ Início</span><span>▦ Catálogo</span><span>♡ Coleção</span><span>◉ Perfil</span></nav>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
-import { getAuth, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCp42UCPLHyYF_ubZt9lesteYtu4lWYGj4",
@@ -219,55 +74,17 @@ async function entrar(provider) {
   } catch (e) {
     $("status").textContent = e.code === "auth/account-exists-with-different-credential"
       ? "Este e-mail já tem conta. Entre pelo outro botão."
-      : e.code === "auth/popup-closed-by-user"
-        ? "A janela de login foi fechada antes de terminar. Tente de novo."
-        : "Não foi possível entrar (" + e.code + ")";
+      : "Não foi possível entrar (" + e.code + ")";
   }
 }
 $("google").onclick = () => entrar(new GoogleAuthProvider());
 $("facebook").onclick = () => entrar(new FacebookAuthProvider());
 $("sair").onclick = () => signOut(auth);
 
-// Nome de exibição
-function editando(sim) {
-  $("form-nome").hidden = !sim;
-  $("linha-nome").hidden = sim;
-  $("aviso-nome").textContent = "";
-}
-$("editar-nome").onclick = () => {
-  editando(true);
-  $("novo-nome").value = $("nome").textContent;
-  $("novo-nome").focus();
-};
-$("cancelar-nome").onclick = () => editando(false);
-$("form-nome").onsubmit = async e => {
-  e.preventDefault();
-  const nome = $("novo-nome").value.trim();
-  if (nome.length < 3) { $("aviso-nome").textContent = "Use pelo menos 3 letras."; return; }
-  $("salvar-nome").disabled = true;
-  $("aviso-nome").textContent = "Salvando...";
-  try {
-    await updateProfile(auth.currentUser, { displayName: nome });
-    $("nome").textContent = nome;
-    editando(false);
-  } catch (err) {
-    $("aviso-nome").textContent = "Não foi possível salvar (" + err.code + ")";
-  }
-  $("salvar-nome").disabled = false;
-};
-
 onAuthStateChanged(auth, user => {
   $("google").hidden = $("facebook").hidden = !!user;
   $("sair").hidden = !user;
-  $("status").textContent = user ? "" : "Entre para ver seu perfil.";
-  $("perfil-dados").hidden = !user;
-  editando(false);
-  if (user) {
-    $("foto").src = user.photoURL || "atlas-logo.jpg";
-    $("nome").textContent = user.displayName || "Jogador";
-    $("email").textContent = user.email || "";
-    $("via").textContent = "Conectado com " + user.providerData.map(p => p.providerId === "google.com" ? "Google" : "Facebook").join(" e ");
-  }
+  $("status").textContent = user ? "Olá, " + (user.displayName || "jogador") + "!" : "";
 });
 </script>
 </body></html>
