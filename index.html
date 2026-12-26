@@ -48,6 +48,10 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;po
 #google,#facebook{display:flex;align-items:center;justify-content:center;gap:10px}
 #google[hidden],#facebook[hidden]{display:none}
 .comprar{width:100%;margin-top:10px;padding:10px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:700}
+.numeros{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.numeros div{background:var(--panel);border:1px solid #292929;border-radius:14px;padding:16px 8px;color:var(--muted);font-size:12px}
+.numeros b{display:block;color:#fff;font-size:28px;margin-bottom:5px}
+#perfil-dados .section{text-align:left}
 </style>
 </head>
 <body>
@@ -96,7 +100,14 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;po
 </section>
 <section class="tela" id="perfil" hidden>
 <div class="section"><h2>Meu perfil</h2></div>
-<div id="perfil-dados" hidden><img id="foto" alt="Sua foto" referrerpolicy="no-referrer"><strong id="nome"></strong><span id="email"></span><span id="via"></span></div>
+<div id="perfil-dados" hidden><img id="foto" alt="Sua foto" referrerpolicy="no-referrer"><strong id="nome"></strong><span id="email"></span><span id="via"></span>
+<div class="numeros">
+<div><b id="horas">—</b>Horas de jogo</div>
+<div><b id="total-skins">—</b>Skins na conta</div>
+</div>
+<div class="section"><h2>Conquistas</h2></div>
+<div id="conquistas" class="notice">Aguardando conexão com o jogo.</div>
+</div>
 <div class="auth">
 <button id="google" type="button"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="20" height="20" onerror="this.remove()">Entrar com Google</button>
 <button id="facebook" type="button"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/facebook.svg" alt="" width="20" height="20" onerror="this.remove()">Entrar com Facebook</button>
