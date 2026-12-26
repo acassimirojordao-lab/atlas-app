@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080808">
-<title>ATLAS APP</title>
+<title>ATLAS</title>
 <style>
 :root{--red:#e32636;--bg:#080808;--panel:#151515;--muted:#a4a4a4}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,sans-serif}
@@ -47,10 +47,11 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;po
 .atalho{width:100%;margin-top:14px;padding:13px;border-radius:12px;border:1px solid #333;background:#151515;color:#fff;font-weight:700}
 #google,#facebook{display:flex;align-items:center;justify-content:center;gap:10px}
 #google[hidden],#facebook[hidden]{display:none}
+.comprar{width:100%;margin-top:10px;padding:10px;border:0;border-radius:10px;background:var(--red);color:#fff;font-weight:700}
 </style>
 </head>
 <body>
-<header><div class="brand"><img src="atlas-logo.jpg" alt="Logo da aranha ATLAS"><div><h1>ATLAS APP</h1><div class="sub">MARKETPLACE • COLAPSO</div></div></div>
+<header><div class="brand"><img src="atlas-logo.jpg" alt="Logo da aranha ATLAS"><div><h1>ATLAS</h1><div class="sub">MARKETPLACE</div></div></div>
 <button id="menu-btn" type="button" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu">☰</button>
 <nav id="menu" hidden>
 <button type="button" data-ir="inicio">⌂ Início</button>
@@ -73,15 +74,17 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;po
 <input class="search" id="busca" placeholder="⌕  Buscar itens..." aria-label="Buscar itens">
 <div class="filtros">
 <button type="button" data-filtro="todos" aria-pressed="true">Todos</button>
+<button type="button" data-filtro="jogo" aria-pressed="false">Jogo</button>
 <button type="button" data-filtro="personalizacao" aria-pressed="false">Personalização</button>
 <button type="button" data-filtro="visual" aria-pressed="false">Visual</button>
 <button type="button" data-filtro="emblema" aria-pressed="false">Emblema</button>
 </div>
 <div class="grid" id="lista">
-<div class="item" data-id="eclipse" data-cat="personalizacao"><div class="symbol">✦</div><button class="fav" type="button" aria-pressed="false" aria-label="Guardar Visual Eclipse na coleção">♡</button><strong>Visual Eclipse</strong><small>Personalização • Exemplo</small><div class="price">Preço a definir</div></div>
-<div class="item" data-id="nebulosa" data-cat="visual"><div class="symbol">◈</div><button class="fav" type="button" aria-pressed="false" aria-label="Guardar Skin Nebulosa na coleção">♡</button><strong>Skin Nebulosa</strong><small>Visual • Exemplo</small><div class="price">Preço a definir</div></div>
-<div class="item" data-id="emblema" data-cat="emblema"><div class="symbol">⬡</div><button class="fav" type="button" aria-pressed="false" aria-label="Guardar Emblema Atlas na coleção">♡</button><strong>Emblema Atlas</strong><small>Emblema • Exemplo</small><div class="price">Preço a definir</div></div>
-<div class="item" data-id="sombrio" data-cat="personalizacao"><div class="symbol">✧</div><button class="fav" type="button" aria-pressed="false" aria-label="Guardar Pacote Sombrio na coleção">♡</button><strong>Pacote Sombrio</strong><small>Personalização • Exemplo</small><div class="price">Preço a definir</div></div>
+<div class="item" data-id="jogo" data-cat="jogo"><div class="symbol">🎮</div><button class="fav" type="button" aria-pressed="false" aria-label="Guardar Jogo COLAPSO na coleção">♡</button><strong>Jogo COLAPSO</strong><small>Jogo completo</small><div class="price">Preço a definir</div><button class="comprar" type="button">Comprar</button></div>
+<div class="item" data-id="eclipse" data-cat="personalizacao"><div class="symbol">✦</div><button class="fav" type="button" aria-pressed="false" aria-label="Guardar Visual Eclipse na coleção">♡</button><strong>Visual Eclipse</strong><small>Personalização • Exemplo</small><div class="price">Preço a definir</div><button class="comprar" type="button">Comprar</button></div>
+<div class="item" data-id="nebulosa" data-cat="visual"><div class="symbol">◈</div><button class="fav" type="button" aria-pressed="false" aria-label="Guardar Skin Nebulosa na coleção">♡</button><strong>Skin Nebulosa</strong><small>Visual • Exemplo</small><div class="price">Preço a definir</div><button class="comprar" type="button">Comprar</button></div>
+<div class="item" data-id="emblema" data-cat="emblema"><div class="symbol">⬡</div><button class="fav" type="button" aria-pressed="false" aria-label="Guardar Emblema Atlas na coleção">♡</button><strong>Emblema Atlas</strong><small>Emblema • Exemplo</small><div class="price">Preço a definir</div><button class="comprar" type="button">Comprar</button></div>
+<div class="item" data-id="sombrio" data-cat="personalizacao"><div class="symbol">✧</div><button class="fav" type="button" aria-pressed="false" aria-label="Guardar Pacote Sombrio na coleção">♡</button><strong>Pacote Sombrio</strong><small>Personalização • Exemplo</small><div class="price">Preço a definir</div><button class="comprar" type="button">Comprar</button></div>
 </div>
 <p class="vazio" id="sem-busca" hidden>Nenhum item encontrado.</p>
 </section>
@@ -144,6 +147,14 @@ document.addEventListener("click", e => {
   guardados = guardados.includes(id) ? guardados.filter(x => x !== id) : [...guardados, id];
   try { localStorage.setItem("atlas-colecao", JSON.stringify(guardados)); } catch {}
   desenhar();
+});
+
+// Compra: ainda sem pagamento de verdade
+document.addEventListener("click", e => {
+  const c = e.target.closest(".comprar");
+  if (!c) return;
+  c.textContent = "Vendas em breve";
+  setTimeout(() => c.textContent = "Comprar", 2000);
 });
 
 // Busca e filtros
