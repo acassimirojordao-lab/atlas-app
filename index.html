@@ -45,6 +45,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;po
 #perfil-dados strong{display:block;font-size:19px;margin-top:10px}
 #perfil-dados span{display:block;color:var(--muted);font-size:13px;margin-top:4px;overflow-wrap:anywhere}
 .atalho{width:100%;margin-top:14px;padding:13px;border-radius:12px;border:1px solid #333;background:#151515;color:#fff;font-weight:700}
+#google,#facebook{display:flex;align-items:center;justify-content:center;gap:10px}
+#google[hidden],#facebook[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -93,8 +95,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;po
 <div class="section"><h2>Meu perfil</h2></div>
 <div id="perfil-dados" hidden><img id="foto" alt="Sua foto" referrerpolicy="no-referrer"><strong id="nome"></strong><span id="email"></span><span id="via"></span></div>
 <div class="auth">
-<button id="google" type="button">Entrar com Google</button>
-<button id="facebook" type="button">Entrar com Facebook</button>
+<button id="google" type="button"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="20" height="20" onerror="this.remove()">Entrar com Google</button>
+<button id="facebook" type="button"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/facebook.svg" alt="" width="20" height="20" onerror="this.remove()">Entrar com Facebook</button>
 <button id="sair" type="button" hidden>Sair</button>
 <p id="status" role="status"></p>
 </div>
@@ -184,7 +186,9 @@ async function entrar(provider) {
   } catch (e) {
     $("status").textContent = e.code === "auth/account-exists-with-different-credential"
       ? "Este e-mail já tem conta. Entre pelo outro botão."
-      : "Não foi possível entrar (" + e.code + ")";
+      : e.code === "auth/popup-closed-by-user"
+        ? "A janela de login foi fechada antes de terminar. Tente de novo."
+        : "Não foi possível entrar (" + e.code + ")";
   }
 }
 $("google").onclick = () => entrar(new GoogleAuthProvider());
