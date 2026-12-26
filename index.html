@@ -52,6 +52,15 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;po
 .numeros div{background:var(--panel);border:1px solid #292929;border-radius:14px;padding:16px 8px;color:var(--muted);font-size:12px}
 .numeros b{display:block;color:#fff;font-size:28px;margin-bottom:5px}
 #perfil-dados .section{text-align:left}
+.linha-nome{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px}
+#perfil-dados .linha-nome strong{margin:0;min-width:0;overflow-wrap:anywhere}
+#editar-nome{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid #333;background:#151515;color:#fff;font-size:17px}
+#form-nome{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#form-nome[hidden],.linha-nome[hidden]{display:none}
+#form-nome input{grid-column:1/-1;width:100%;padding:13px;border-radius:12px;border:1px solid #444;background:#121212;color:#fff;font-size:16px;text-align:center}
+#form-nome button{padding:12px;border:0;border-radius:12px;background:#333;color:#fff;font-weight:700}
+#form-nome button[type="submit"]{background:var(--red)}
+#aviso-nome{color:#ff8790}
 </style>
 </head>
 <body>
@@ -100,7 +109,9 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;po
 </section>
 <section class="tela" id="perfil" hidden>
 <div class="section"><h2>Meu perfil</h2></div>
-<div id="perfil-dados" hidden><img id="foto" alt="Sua foto" referrerpolicy="no-referrer"><strong id="nome"></strong><span id="email"></span><span id="via"></span>
+<div id="perfil-dados" hidden><img id="foto" alt="Sua foto" referrerpolicy="no-referrer"><div class="linha-nome" id="linha-nome"><strong id="nome"></strong><button id="editar-nome" type="button" aria-label="Editar nome">✏️</button></div>
+<form id="form-nome" hidden><input id="novo-nome" maxlength="30" aria-label="Novo nome de exibição" autocomplete="nickname"><button id="cancelar-nome" type="button">Cancelar</button><button id="salvar-nome" type="submit">Salvar</button></form>
+<span id="aviso-nome" role="status"></span><span id="email"></span><span id="via"></span>
 <div class="numeros">
 <div><b id="horas">—</b>Horas de jogo</div>
 <div><b id="total-skins">—</b>Skins na conta</div>
@@ -188,7 +199,7 @@ abrirTela();
 </script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
-import { getAuth, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCp42UCPLHyYF_ubZt9lesteYtu4lWYGj4",
@@ -217,11 +228,40 @@ $("google").onclick = () => entrar(new GoogleAuthProvider());
 $("facebook").onclick = () => entrar(new FacebookAuthProvider());
 $("sair").onclick = () => signOut(auth);
 
+// Nome de exibição
+function editando(sim) {
+  $("form-nome").hidden = !sim;
+  $("linha-nome").hidden = sim;
+  $("aviso-nome").textContent = "";
+}
+$("editar-nome").onclick = () => {
+  editando(true);
+  $("novo-nome").value = $("nome").textContent;
+  $("novo-nome").focus();
+};
+$("cancelar-nome").onclick = () => editando(false);
+$("form-nome").onsubmit = async e => {
+  e.preventDefault();
+  const nome = $("novo-nome").value.trim();
+  if (nome.length < 3) { $("aviso-nome").textContent = "Use pelo menos 3 letras."; return; }
+  $("salvar-nome").disabled = true;
+  $("aviso-nome").textContent = "Salvando...";
+  try {
+    await updateProfile(auth.currentUser, { displayName: nome });
+    $("nome").textContent = nome;
+    editando(false);
+  } catch (err) {
+    $("aviso-nome").textContent = "Não foi possível salvar (" + err.code + ")";
+  }
+  $("salvar-nome").disabled = false;
+};
+
 onAuthStateChanged(auth, user => {
   $("google").hidden = $("facebook").hidden = !!user;
   $("sair").hidden = !user;
   $("status").textContent = user ? "" : "Entre para ver seu perfil.";
   $("perfil-dados").hidden = !user;
+  editando(false);
   if (user) {
     $("foto").src = user.photoURL || "atlas-logo.jpg";
     $("nome").textContent = user.displayName || "Jogador";
