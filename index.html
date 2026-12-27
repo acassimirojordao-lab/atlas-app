@@ -75,6 +75,13 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;po
 #pix button{width:100%;margin-top:10px;padding:13px;border:0;border-radius:12px;background:#333;color:#fff;font-weight:700;font-size:14px}
 #pix #copiar{background:var(--red)}
 #zap{display:block;margin-top:10px;padding:13px;border-radius:12px;background:#1f9d55;color:#fff;font-weight:700;font-size:14px;text-decoration:none}
+.nivel{margin:14px auto 6px;max-width:320px}
+#perfil-dados .nivel strong{margin:0 0 6px;font-size:15px}
+.nivel progress{width:100%;height:10px;border:0;border-radius:10px;overflow:hidden;background:#262626;-webkit-appearance:none;appearance:none}
+.nivel progress::-webkit-progress-bar{background:#262626}.nivel progress::-webkit-progress-value{background:var(--red)}.nivel progress::-moz-progress-bar{background:var(--red)}
+#conquistas{text-align:left}#conquistas p{display:flex;justify-content:space-between;gap:10px;margin:6px 0}
+#conquistas .feita span{color:#4ade80}
+#copiar-id{margin:8px auto 0;display:block;padding:8px 14px;border-radius:20px;border:1px solid #333;background:#151515;color:#fff;font-size:13px;font-weight:700}
 </style>
 </head>
 <body>
@@ -127,13 +134,15 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;po
 <div id="avatares" hidden></div>
 <span id="aviso-foto" role="status"></span><div class="linha-nome" id="linha-nome"><strong id="nome"></strong><button id="editar-nome" type="button" aria-label="Editar nome">✏️</button></div>
 <form id="form-nome" hidden><input id="novo-nome" maxlength="30" aria-label="Novo nome de exibição" autocomplete="nickname"><button id="cancelar-nome" type="button">Cancelar</button><button id="salvar-nome" type="submit">Salvar</button></form>
-<span id="aviso-nome" role="status"></span><span id="email"></span><span id="via"></span>
+<span id="aviso-nome" role="status"></span><button id="copiar-id" type="button" hidden></button>
+<div class="nivel"><strong id="nivel">Nível 0</strong><progress id="barra" max="100" value="0" aria-label="Nível de 0 a 100"></progress><span id="xp"></span></div>
+<span id="email"></span><span id="via"></span>
 <div class="numeros">
 <div><b id="horas">—</b>Horas de jogo</div>
 <div><b id="total-skins">—</b>Skins na conta</div>
 </div>
 <div class="section"><h2>Conquistas</h2></div>
-<div id="conquistas" class="notice">Aguardando conexão com o jogo.</div>
+<div id="conquistas" class="notice"></div>
 </div>
 <div class="auth">
 <button id="google" type="button"><img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="" width="20" height="20" onerror="this.remove()">Entrar com Google</button>
@@ -193,6 +202,7 @@ document.addEventListener("click", e => {
   guardados = guardados.includes(id) ? guardados.filter(x => x !== id) : [...guardados, id];
   try { localStorage.setItem("atlas-colecao", JSON.stringify(guardados)); } catch {}
   desenhar();
+  if (guardados.includes(id)) document.dispatchEvent(new CustomEvent("conquista", { detail: "colecao" }));
 });
 
 // Compra: o COLAPSO é pago por Pix copia e cola; o resto ainda não está à venda
@@ -295,6 +305,7 @@ avatares.forEach((src, i) => {
       const url = location.origin + location.pathname + "#avatar-" + (i + 1);
       await updateProfile(auth.currentUser, { photoURL: url });
       $("foto").src = src;
+      ganhar("avatar");
       mostrarAvatares(false);
     } catch (err) {
       $("aviso-foto").textContent = "Não foi possível salvar (" + err.code + ")";
@@ -302,6 +313,66 @@ avatares.forEach((src, i) => {
   };
   $("avatares").append(b);
 });
+
+// Nível e conquistas (guardados só neste aparelho). Cada nível = 100 XP, máximo 100
+const CONQUISTAS = { nome: "Trocar o nome", avatar: "Escolher um avatar", colecao: "Guardar um item na coleção", catalogo: "Visitar o catálogo" };
+const XP_CONQUISTA = 100;
+// Nível inicial de contas especiais (chave: código SHA-256 do e-mail)
+const NIVEL_INICIAL = { "3061628d602021bf7366c91ea882cdb6f7ab63f924efa370b0c5243ef77595d6": 50 };
+let nivelBase = 0;
+
+const chave = () => "atlas-conquistas-" + auth.currentUser.uid;
+function feitas() {
+  try { const l = JSON.parse(localStorage.getItem(chave())); if (Array.isArray(l)) return l.filter(id => id in CONQUISTAS); } catch {}
+  return [];
+}
+function mostrarNivel() {
+  if (!auth.currentUser) return;
+  const lista = feitas();
+  const total = Math.min(100 * 100, nivelBase * 100 + lista.length * XP_CONQUISTA);
+  const nivel = Math.floor(total / 100);
+  $("nivel").textContent = "Nível " + nivel;
+  $("barra").value = nivel;
+  $("xp").textContent = total + " XP";
+  $("conquistas").replaceChildren(...Object.entries(CONQUISTAS).map(([id, texto]) => {
+    const p = document.createElement("p"), a = document.createElement("span"), b = document.createElement("span");
+    const ok = lista.includes(id);
+    p.className = ok ? "feita" : "";
+    a.textContent = (ok ? "✓ " : "○ ") + texto;
+    b.textContent = "+" + XP_CONQUISTA + " XP";
+    p.append(a, b);
+    return p;
+  }));
+}
+function ganhar(id) {
+  if (!auth.currentUser || feitas().includes(id)) return;
+  try { localStorage.setItem(chave(), JSON.stringify([...feitas(), id])); } catch {}
+  mostrarNivel();
+}
+async function carregarNivel(user) {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode((user.email || "").toLowerCase()));
+  nivelBase = NIVEL_INICIAL[[...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, "0")).join("")] || 0;
+  mostrarNivel();
+  if (location.hash === "#catalogo") ganhar("catalogo");
+}
+document.addEventListener("conquista", e => ganhar(e.detail));
+window.addEventListener("hashchange", () => { if (location.hash === "#catalogo") ganhar("catalogo"); });
+
+// ID do jogador: calculado a partir da conta, então é o mesmo em qualquer aparelho
+const zapOriginal = $("zap").href;
+let idJogador = "";
+async function carregarId(user) {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(user.uid));
+  idJogador = String(new DataView(bytes).getUint32(0)).padStart(10, "0");
+  $("copiar-id").textContent = "ID: " + idJogador + "  📋";
+  $("copiar-id").hidden = false;
+  $("zap").href = zapOriginal + encodeURIComponent(" Meu ID: " + idJogador);
+}
+$("copiar-id").onclick = async () => {
+  try { await navigator.clipboard.writeText(idJogador); $("copiar-id").textContent = "ID copiado ✓"; }
+  catch { $("copiar-id").textContent = "ID: " + idJogador; return; }
+  setTimeout(() => $("copiar-id").textContent = "ID: " + idJogador + "  📋", 2000);
+};
 
 // Nome de exibição
 function editando(sim) {
@@ -324,6 +395,7 @@ $("form-nome").onsubmit = async e => {
   try {
     await updateProfile(auth.currentUser, { displayName: nome });
     $("nome").textContent = nome;
+    ganhar("nome");
     editando(false);
   } catch (err) {
     $("aviso-nome").textContent = "Não foi possível salvar (" + err.code + ")";
@@ -338,8 +410,12 @@ onAuthStateChanged(auth, user => {
   $("perfil-dados").hidden = !user;
   editando(false);
   mostrarAvatares(false);
+  $("copiar-id").hidden = true;
+  $("zap").href = zapOriginal;
   if (user) {
     $("foto").src = imagem(user.photoURL);
+    carregarNivel(user);
+    carregarId(user);
     $("nome").textContent = user.displayName || "Jogador";
     $("email").textContent = user.email || "";
     $("via").textContent = "Conectado com " + user.providerData.map(p => p.providerId === "google.com" ? "Google" : "Facebook").join(" e ");
