@@ -92,6 +92,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;po
 <button type="button" data-ir="catalogo">▦ Catálogo</button>
 <button type="button" data-ir="colecao">♡ Coleção</button>
 <button type="button" data-ir="perfil">◉ Perfil</button>
+<button type="button" data-ir="engine">⚙ Atlas Engine</button>
 </nav>
 </header>
 <main>
@@ -127,6 +128,10 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;po
 <div class="grid" id="guardados"></div>
 <p class="vazio" id="sem-guardados">Toque no ♡ de um item para guardar aqui.</p>
 <div class="desc">A coleção fica salva só neste aparelho.</div>
+</section>
+<section class="tela" id="engine" hidden>
+<div class="section"><h2>Atlas Engine</h2><span class="tag">EM BREVE</span></div>
+<p class="vazio">Novidades em breve.</p>
 </section>
 <section class="tela" id="perfil" hidden>
 <div class="section"><h2>Meu perfil</h2></div>
@@ -170,7 +175,7 @@ document.addEventListener("click", e => { if (!menu.contains(e.target)) mostrarM
 // Telas: o endereço muda (#perfil etc.), então o botão Voltar do celular funciona
 function abrirTela() {
   const id = location.hash.slice(1);
-  const tela = ["catalogo", "colecao", "perfil"].includes(id) ? id : "inicio";
+  const tela = ["catalogo", "colecao", "perfil", "engine"].includes(id) ? id : "inicio";
   $$(".tela").forEach(t => t.hidden = t.id !== tela);
   mostrarMenu(false);
   window.scrollTo(0, 0);
