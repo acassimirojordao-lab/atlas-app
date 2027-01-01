@@ -83,6 +83,28 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;po
 #conquistas .feita span{color:#4ade80}
 #copiar-id{margin:8px auto 0;display:block;padding:8px 14px;border-radius:20px;border:1px solid #333;background:#151515;color:#fff;font-size:13px;font-weight:700}
 .baixar{display:block;margin-top:14px;padding:13px;border-radius:12px;background:var(--red);color:#fff;font-weight:700;font-size:14px;text-align:center;text-decoration:none}
+
+.social-search{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.social-search .search{margin:14px 0}
+.social-action,.social-compose button{padding:13px 16px;border:0;border-radius:11px;background:var(--red);color:#fff;font-weight:700}
+.social-status{font-size:13px;color:var(--muted);margin:10px 0}
+.social-list{display:grid;gap:9px}
+.social-user{display:flex;align-items:center;gap:10px;padding:12px;background:var(--panel);border:1px solid #292929;border-radius:12px;min-width:0}
+.social-user img{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#222;flex:none}
+.social-user .social-user-info{min-width:0;flex:1}
+.social-user strong{display:block;font-size:14px;overflow-wrap:anywhere}
+.social-user small{display:block;color:var(--muted);margin-top:4px}
+.social-user button{padding:9px 11px;border:0;border-radius:9px;background:var(--red);color:#fff;font-weight:700;flex:none}
+.social-user button.secondary{background:#333}
+.social-chat{margin-top:16px;border:1px solid #333;border-radius:14px;overflow:hidden;background:#101010}
+.social-chat-head{display:flex;align-items:center;gap:12px;padding:12px;background:#191919;border-bottom:1px solid #333}
+.social-chat-head button{border:1px solid #444;border-radius:9px;background:#222;color:#fff;padding:8px 12px}
+.social-messages{height: min(48vh,430px);min-height:220px;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.social-bubble{max-width:82%;padding:10px 12px;border-radius:12px;background:#252525;align-self:flex-start;overflow-wrap:anywhere;font-size:14px}
+.social-bubble.mine{align-self:flex-end;background:#7d1721}
+.social-bubble time{display:block;margin-top:5px;font-size:10px;opacity:.7;text-align:right}
+.social-compose{display:flex;gap:8px;padding:10px;border-top:1px solid #333}
+.social-compose input{min-width:0;flex:1;padding:12px;border-radius:10px;border:1px solid #444;background:#080808;color:#fff}
 </style>
 </head>
 <body>
@@ -93,6 +115,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;po
 <button type="button" data-ir="catalogo">▦ Catálogo</button>
 <button type="button" data-ir="colecao">♡ Coleção</button>
 <button type="button" data-ir="perfil">◉ Perfil</button>
+<button type="button" data-ir="amigos">♧ Amigos e mensagens</button>
 <button type="button" data-ir="engine">⚙ Atlas Engine</button>
 </nav>
 </header>
@@ -129,6 +152,30 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;po
 <div class="grid" id="guardados"></div>
 <p class="vazio" id="sem-guardados">Toque no ♡ de um item para guardar aqui.</p>
 <div class="desc">A coleção fica salva só neste aparelho.</div>
+</section>
+
+<section class="tela" id="amigos" hidden>
+  <div class="section"><h2>Amigos e mensagens</h2><span class="tag">ATLAS SOCIAL</span></div>
+  <div class="desc">Encontre jogadores pelo nome ou ID. As mensagens privadas ficam disponíveis depois que a solicitação for aceita.</div>
+  <div class="social-search">
+    <input class="search" id="social-busca" placeholder="Nome ou ID do jogador" aria-label="Pesquisar jogador">
+    <button class="social-action" id="social-pesquisar" type="button">Pesquisar</button>
+  </div>
+  <p id="social-status" class="social-status" role="status">Entre na sua conta para usar o ATLAS Social.</p>
+  <div id="social-resultados" class="social-list"></div>
+  <div class="section"><h2>Solicitações recebidas</h2></div>
+  <div id="social-recebidas" class="social-list"></div>
+  <div class="section"><h2>Solicitações enviadas</h2></div>
+  <div id="social-enviadas" class="social-list"></div>
+  <div class="section"><h2>Meus amigos</h2></div>
+  <div id="social-amigos" class="social-list"></div>
+  <div id="social-chat" class="social-chat" hidden>
+    <div class="social-chat-head"><button type="button" id="social-voltar">←</button><strong id="social-chat-nome">Conversa</strong></div>
+    <div id="social-mensagens" class="social-messages"></div>
+    <form id="social-form" class="social-compose"><input id="social-texto" maxlength="2000" placeholder="Escreva uma mensagem..." autocomplete="off" aria-label="Mensagem"><button type="submit">Enviar</button></form>
+    <p id="social-chat-status" class="social-status" role="status"></p>
+  </div>
+  <div class="notice">Para ativar as funções entre aparelhos, o administrador do Firebase precisa habilitar o Cloud Firestore e publicar as regras de segurança que acompanham esta atualização.</div>
 </section>
 <section class="tela" id="engine" hidden>
 <div class="section"><h2>Atlas Engine</h2><span class="tag">ANDROID</span></div>
@@ -178,7 +225,7 @@ document.addEventListener("click", e => { if (!menu.contains(e.target)) mostrarM
 // Telas: o endereço muda (#perfil etc.), então o botão Voltar do celular funciona
 function abrirTela() {
   const id = location.hash.slice(1);
-  const tela = ["catalogo", "colecao", "perfil", "engine"].includes(id) ? id : "inicio";
+  const tela = ["catalogo", "colecao", "perfil", "amigos", "engine"].includes(id) ? id : "inicio";
   $$(".tela").forEach(t => t.hidden = t.id !== tela);
   mostrarMenu(false);
   window.scrollTo(0, 0);
@@ -250,10 +297,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebas
 import { getAuth, GoogleAuthProvider, FacebookAuthProvider, signInWithPopup, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCp42UCPLHyYF_ubZt9lesteYtu4lWYGj4",
-  authDomain: "atlas-app-467b3.firebaseapp.com",
-  projectId: "atlas-app-467b3",
-  appId: "1:212074061679:web:f27d3893446a365075d29a"
+  apiKey: "AIzaSyBQz3kPNTWuufvb1PG0YYrDQrrauBBpXF4",
+  authDomain: "atlas-app-92e21.firebaseapp.com",
+  projectId: "atlas-app-92e21",
+  appId: "1:349017298386:web:4b3b389588ee0d587f640b"
 };
 
 const auth = getAuth(initializeApp(firebaseConfig));
@@ -291,6 +338,7 @@ const desenhos = [
 ];
 const avatares = desenhos.map(([cor, d]) => "data:image/svg+xml," + encodeURIComponent(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${cor}"/>${d}</svg>`));
+window.atlasAvatarUrl = n => avatares[n - 1] || "atlas-logo.jpg";
 const numeroAvatar = url => Number((/#avatar-(\d+)$/.exec(url || "") || [])[1]);
 const imagem = url => avatares[numeroAvatar(url) - 1] || url || "atlas-logo.jpg";
 
@@ -314,6 +362,7 @@ avatares.forEach((src, i) => {
       await updateProfile(auth.currentUser, { photoURL: url });
       $("foto").src = src;
       ganhar("avatar");
+      document.dispatchEvent(new Event("atlas-profile-updated"));
       mostrarAvatares(false);
     } catch (err) {
       $("aviso-foto").textContent = "Não foi possível salvar (" + err.code + ")";
@@ -404,6 +453,7 @@ $("form-nome").onsubmit = async e => {
     await updateProfile(auth.currentUser, { displayName: nome });
     $("nome").textContent = nome;
     ganhar("nome");
+    document.dispatchEvent(new Event("atlas-profile-updated"));
     editando(false);
   } catch (err) {
     $("aviso-nome").textContent = "Não foi possível salvar (" + err.code + ")";
@@ -412,6 +462,7 @@ $("form-nome").onsubmit = async e => {
 };
 
 onAuthStateChanged(auth, user => {
+  document.dispatchEvent(new CustomEvent("atlas-auth-ready", {detail:user}));
   $("google").hidden = $("facebook").hidden = !!user;
   $("sair").hidden = !user;
   $("status").textContent = user ? "" : "Entre para ver seu perfil.";
@@ -430,4 +481,166 @@ onAuthStateChanged(auth, user => {
   }
 });
 </script>
+
+<script type="module">
+import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import {
+  getFirestore, doc, setDoc, getDoc, getDocs, collection, query, where,
+  orderBy, startAt, endAt, limit, onSnapshot, updateDoc, serverTimestamp,
+  addDoc
+} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+const cfg = {
+  apiKey: "AIzaSyBQz3kPNTWuufvb1PG0YYrDQrrauBBpXF4",
+  authDomain: "atlas-app-92e21.firebaseapp.com",
+  projectId: "atlas-app-92e21",
+  appId: "1:349017298386:web:4b3b389588ee0d587f640b"
+};
+// Reutiliza a aplicação inicializada pelo módulo de autenticação.
+const app = getApps()[0] || initializeApp(cfg);
+const db = getFirestore(app);
+const el = id => document.getElementById(id);
+let me = null, myPlayerId = "", activeFriend = null;
+let stopRequests = null, stopFriends = null, stopMessages = null;
+const esc = s => String(s || "");
+const avatarFor = url => {
+  const m = /#avatar-(\d+)$/.exec(url || "");
+  return m ? (window.atlasAvatarUrl?.(Number(m[1])) || "atlas-logo.jpg") : (url || "atlas-logo.jpg");
+};
+function pairId(a,b){ return [a,b].sort().join("_"); }
+function userCard(user, actionText, action, secondary=false) {
+  const card=document.createElement("div"); card.className="social-user";
+  const img=document.createElement("img"); img.src=avatarFor(user.photoURL); img.alt="";
+  const info=document.createElement("div"); info.className="social-user-info";
+  const name=document.createElement("strong"); name.textContent=user.displayName || "Jogador";
+  const id=document.createElement("small"); id.textContent="ID: "+(user.playerId || "—");
+  info.append(name,id); card.append(img,info);
+  if(actionText){const b=document.createElement("button");b.type="button";b.textContent=actionText;if(secondary)b.className="secondary";b.onclick=action;card.append(b);}
+  return card;
+}
+function status(msg){el("social-status").textContent=msg;}
+function showRows(target, rows, empty) {
+  const box=el(target); box.replaceChildren();
+  if(!rows.length){const p=document.createElement("p");p.className="social-status";p.textContent=empty;box.append(p);return;}
+  rows.forEach(r=>box.append(r));
+}
+async function searchPlayers(){
+  if(!me){status("Entre com Google ou Facebook primeiro.");return;}
+  const term=el("social-busca").value.trim();
+  el("social-resultados").replaceChildren();
+  if(term.length<2){status("Digite pelo menos 2 caracteres ou o ID completo.");return;}
+  status("Pesquisando jogadores...");
+  try{
+    let docs=[];
+    if(/^\d{10}$/.test(term)){
+      const q=await getDocs(query(collection(db,"users"),where("playerId","==",term),limit(10))); docs=q.docs;
+    }else{
+      const normalized=term.toLocaleLowerCase("pt-BR");
+      const q=await getDocs(query(collection(db,"users"),orderBy("displayNameLower"),startAt(normalized),endAt(normalized+"\uf8ff"),limit(10))); docs=q.docs;
+    }
+    const found=docs.map(d=>({uid:d.id,...d.data()})).filter(u=>u.uid!==me.uid);
+    if(!found.length){status("Nenhum jogador encontrado.");return;}
+    status(found.length+" jogador(es) encontrado(s).");
+    showRows("social-resultados",found.map(u=>userCard(u,"Adicionar",async()=>{
+      try{
+        const ref=doc(db,"friendRequests",me.uid+"_"+u.uid);
+        const old=await getDoc(ref);
+        if(old.exists() && old.data().status==="pending"){status("Você já enviou uma solicitação para essa pessoa.");return;}
+        await setDoc(ref,{senderUid:me.uid,recipientUid:u.uid,status:"pending",createdAt:serverTimestamp()});
+        status("Solicitação enviada para "+(u.displayName||"jogador")+".");
+      }catch(e){status("Não foi possível enviar. Verifique o Firestore e as regras ("+e.code+").");}
+    })), "Nenhum jogador encontrado.");
+  }catch(e){status("Erro na pesquisa ("+e.code+"). Confira se o Firestore está ativado e as regras publicadas.");}
+}
+el("social-pesquisar").addEventListener("click",searchPlayers);
+el("social-busca").addEventListener("keydown",e=>{if(e.key==="Enter")searchPlayers();});
+function stopLive(){[stopRequests,stopFriends,stopMessages].forEach(f=>{if(f)f();});stopRequests=stopFriends=stopMessages=null;}
+async function openChat(friend){
+  activeFriend=friend; el("social-chat").hidden=false; el("social-chat-nome").textContent=friend.displayName||"Jogador";
+  el("social-mensagens").replaceChildren(); el("social-chat-status").textContent="";
+  if(stopMessages)stopMessages();
+  const cid=pairId(me.uid,friend.uid);
+  const msgs=query(collection(db,"chats",cid,"messages"),orderBy("createdAt","asc"),limit(100));
+  stopMessages=onSnapshot(msgs,snap=>{
+    const box=el("social-mensagens");box.replaceChildren();
+    snap.forEach(d=>{
+      const m=d.data(), bubble=document.createElement("div");bubble.className="social-bubble"+(m.senderUid===me.uid?" mine":"");
+      const body=document.createElement("div");body.textContent=m.text||"";bubble.append(body);
+      const time=document.createElement("time");time.textContent=m.createdAt?.toDate?m.createdAt.toDate().toLocaleString("pt-BR",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"}):"Enviando...";
+      bubble.append(time);box.append(bubble);
+    });
+    box.scrollTop=box.scrollHeight;
+  },e=>el("social-chat-status").textContent="Não foi possível carregar mensagens ("+e.code+").");
+}
+el("social-voltar").onclick=()=>{el("social-chat").hidden=true;activeFriend=null;if(stopMessages){stopMessages();stopMessages=null;}};
+el("social-form").onsubmit=async e=>{
+  e.preventDefault();const text=el("social-texto").value.trim();if(!text||!activeFriend)return;
+  el("social-texto").value="";
+  try{const cid=pairId(me.uid,activeFriend.uid);await addDoc(collection(db,"chats",cid,"messages"),{senderUid:me.uid,text,createdAt:serverTimestamp()});}
+  catch(err){el("social-chat-status").textContent="Falha ao enviar ("+err.code+").";}
+};
+function subscribeSocial(){
+  stopLive();
+  const incoming=query(collection(db,"friendRequests"),where("recipientUid","==",me.uid));
+  const outgoing=query(collection(db,"friendRequests"),where("senderUid","==",me.uid));
+  stopRequests=onSnapshot(incoming,async snap=>{
+    const rows=await Promise.all(snap.docs.filter(d=>d.data().status==="pending").map(async d=>{
+      const r=d.data(),u=await getDoc(doc(db,"users",r.senderUid));
+      if(!u.exists())return null;
+      const user={uid:u.id,...u.data()};
+      const row=userCard(user,"Aceitar",async()=>{
+        try{
+          await updateDoc(d.ref,{status:"accepted",updatedAt:serverTimestamp()});
+          const cid=pairId(me.uid,user.uid);
+          await setDoc(doc(db,"friendships",cid),{members:[me.uid,user.uid],createdAt:serverTimestamp()});
+          await setDoc(doc(db,"chats",cid),{members:[me.uid,user.uid],createdAt:serverTimestamp()},{merge:true});
+          status("Amizade aceita!");
+        }catch(e){status("Não foi possível aceitar ("+e.code+").");}
+      });
+      const reject=document.createElement("button");
+      reject.type="button";reject.textContent="Recusar";reject.className="secondary";
+      reject.onclick=async()=>{
+        try{await updateDoc(d.ref,{status:"rejected",updatedAt:serverTimestamp()});status("Solicitação recusada.");}
+        catch(e){status("Não foi possível recusar ("+e.code+").");}
+      };
+      row.append(reject);
+      return row;
+    }));
+    showRows("social-recebidas",rows.filter(Boolean),"Nenhuma solicitação recebida.");
+  },e=>status("Erro nas solicitações ("+e.code+")."));
+  // Solicitações enviadas são exibidas pelo nome/ID de quem recebeu.
+  const stopOut=onSnapshot(outgoing,async snap=>{
+    const rows=await Promise.all(snap.docs.filter(d=>d.data().status==="pending").map(async d=>{const u=await getDoc(doc(db,"users",d.data().recipientUid));return u.exists()?userCard({uid:u.id,...u.data()},"Pendente",null,true):null;}));
+    showRows("social-enviadas",rows.filter(Boolean),"Nenhuma solicitação enviada.");
+  },e=>status("Erro nas solicitações enviadas ("+e.code+")."));
+  const friendsQ=query(collection(db,"friendships"),where("members","array-contains",me.uid));
+  stopFriends=onSnapshot(friendsQ,async snap=>{
+    const rows=await Promise.all(snap.docs.map(async d=>{const other=d.data().members.find(x=>x!==me.uid);const u=await getDoc(doc(db,"users",other));if(!u.exists())return null;const friend={uid:u.id,...u.data()};return userCard(friend,"Mensagem",()=>openChat(friend));}));
+    showRows("social-amigos",rows.filter(Boolean),"Você ainda não tem amigos. Pesquise pelo nome ou ID para adicionar.");
+  },e=>status("Erro na lista de amigos ("+e.code+")."));
+  // Keep listener alive for outgoing requests.
+  stopRequestsOut=stopOut;
+}
+let stopRequestsOut=null;
+const oldStopLive=stopLive;
+stopLive=function(){oldStopLive();if(stopRequestsOut){stopRequestsOut();stopRequestsOut=null;}};
+async function publishMyProfile(user){
+  const bytes=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(user.uid));
+  const playerId=String(new DataView(bytes).getUint32(0)).padStart(10,"0");
+  myPlayerId=playerId;
+  await setDoc(doc(db,"users",user.uid),{
+    displayName:user.displayName||"Jogador",displayNameLower:(user.displayName||"Jogador").toLocaleLowerCase("pt-BR"),
+    playerId,photoURL:user.photoURL||"",updatedAt:serverTimestamp()
+  },{merge:true});
+}
+window.addEventListener("hashchange",()=>{if(location.hash==="#amigos" && !me)status("Entre com Google ou Facebook para usar amigos e mensagens.");});
+document.addEventListener("atlas-profile-updated",()=>{if(me)publishMyProfile(me).catch(err=>status("Não foi possível atualizar seu perfil público ("+err.code+")."));});
+document.addEventListener("atlas-auth-ready",async e=>{
+  me=e.detail||null;stopLive();
+  if(!me){status("Entre com Google ou Facebook para usar amigos e mensagens.");return;}
+  try{await publishMyProfile(me);status("Pronto! Pesquise pelo nome ou ID.");subscribeSocial();}
+  catch(err){status("Não foi possível preparar seu perfil no Firestore ("+err.code+").");}
+});
+</script>
+
 </body></html>
