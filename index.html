@@ -100,6 +100,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;po
 .social-chat-head{display:flex;align-items:center;gap:12px;padding:12px;background:#191919;border-bottom:1px solid #333}
 .social-chat-head button{border:1px solid #444;border-radius:9px;background:#222;color:#fff;padding:8px 12px}
 .social-messages{height: min(48vh,430px);min-height:220px;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+#social-mais{flex:none;width:44px;padding:0;font-size:24px}#social-acao{flex:none;min-width:56px}#social-texto{min-width:0;flex:1}.social-bubble img,.social-bubble video,.social-bubble audio{display:block;max-width:100%}.social-bubble audio{width:230px}.social-bubble a{color:#fff}
 .social-bubble{max-width:82%;padding:10px 12px;border-radius:12px;background:#252525;align-self:flex-start;overflow-wrap:anywhere;font-size:14px}
 .social-bubble.mine{align-self:flex-end;background:#7d1721}
 .social-bubble time{display:block;margin-top:5px;font-size:10px;opacity:.7;text-align:right}
@@ -172,7 +173,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;po
   <div id="social-chat" class="social-chat" hidden>
     <div class="social-chat-head"><button type="button" id="social-voltar">←</button><strong id="social-chat-nome">Conversa</strong></div>
     <div id="social-mensagens" class="social-messages"></div>
-    <form id="social-form" class="social-compose"><input id="social-texto" maxlength="2000" placeholder="Escreva uma mensagem..." autocomplete="off" aria-label="Mensagem"><button type="submit">Enviar</button></form>
+    <form id="social-form" class="social-compose"><button type="button" id="social-mais" aria-label="Anexar foto, vídeo ou arquivo">+</button><input type="file" id="social-arquivo" hidden><input id="social-texto" maxlength="2000" placeholder="Escreva uma mensagem..." autocomplete="off" aria-label="Mensagem"><button type="submit" id="social-acao" aria-label="Gravar áudio">🎤</button></form>
     <p id="social-chat-status" class="social-status" role="status"></p>
   </div>
 </section>
@@ -487,7 +488,7 @@ import {
   getFirestore, doc, setDoc, getDoc, getDocs, collection, query, where,
   orderBy, startAt, endAt, limit, onSnapshot, updateDoc, serverTimestamp,
   addDoc
-} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+, limitToLast} from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
 
 const cfg = {
   apiKey: "AIzaSyBQz3kPNTWuufvb1PG0YYrDQrrauBBpXF4",
@@ -560,12 +561,12 @@ async function openChat(friend){
   el("social-mensagens").replaceChildren(); el("social-chat-status").textContent="";
   if(stopMessages)stopMessages();
   const cid=pairId(me.uid,friend.uid);
-  const msgs=query(collection(db,"chats",cid,"messages"),orderBy("createdAt","asc"),limit(100));
+  const msgs=query(collection(db,"chats",cid,"messages"),orderBy("createdAt","asc"),limitToLast(50));
   stopMessages=onSnapshot(msgs,snap=>{
     const box=el("social-mensagens");box.replaceChildren();
     snap.forEach(d=>{
       const m=d.data(), bubble=document.createElement("div");bubble.className="social-bubble"+(m.senderUid===me.uid?" mine":"");
-      const body=document.createElement("div");body.textContent=m.text||"";bubble.append(body);
+      bubble.append(messageBody(m));
       const time=document.createElement("time");time.textContent=m.createdAt?.toDate?m.createdAt.toDate().toLocaleString("pt-BR",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"}):"Enviando...";
       bubble.append(time);box.append(bubble);
     });
@@ -573,11 +574,79 @@ async function openChat(friend){
   },e=>el("social-chat-status").textContent="Não foi possível carregar mensagens ("+e.code+").");
 }
 el("social-voltar").onclick=()=>{el("social-chat").hidden=true;activeFriend=null;if(stopMessages){stopMessages();stopMessages=null;}};
+// Anexos vão dentro da própria mensagem (limite de 1 MB por documento no Firestore).
+const MAX_MIDIA=700000;
+let gravador=null;
+const chatAviso=msg=>{el("social-chat-status").textContent=msg;};
+const lerDataURL=blob=>new Promise((ok,erro)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=erro;r.readAsDataURL(blob);});
+function messageBody(m){
+  const src=typeof m.media==="string"&&m.media.startsWith("data:")?m.media:null;
+  const tag=src?{image:"img",video:"video",audio:"audio",file:"a"}[m.kind]||"a":"div";
+  const n=document.createElement(tag);
+  if(tag==="div")n.textContent=m.text||"";
+  else if(tag==="a"){n.href=src;n.download=m.fileName||"arquivo";n.textContent="📎 "+(m.fileName||"Baixar arquivo");}
+  else{n.src=src;if(tag!=="img")n.controls=true;else n.alt="Foto";}
+  return n;
+}
+async function enviar(friend,dados){
+  try{await addDoc(collection(db,"chats",pairId(me.uid,friend.uid),"messages"),{senderUid:me.uid,createdAt:serverTimestamp(),...dados});return true;}
+  catch(err){chatAviso("Falha ao enviar ("+err.code+").");return false;}
+}
+async function reduzirFoto(file){
+  const img=await createImageBitmap(file);
+  for(const lado of [1280,960,640]){
+    const f=Math.min(1,lado/Math.max(img.width,img.height)),c=document.createElement("canvas");
+    c.width=Math.round(img.width*f);c.height=Math.round(img.height*f);
+    const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+    const blob=await new Promise(ok=>c.toBlob(ok,"image/jpeg",0.8));
+    if(blob.size<=MAX_MIDIA)return blob;
+  }
+  throw new Error("foto grande");
+}
+async function enviarMidia(friend,blob,kind,fileName){
+  if(blob.size>MAX_MIDIA){chatAviso("Arquivo grande demais. Por enquanto o limite é 700 KB.");return;}
+  chatAviso("Enviando...");
+  const rotulo={image:"📷 Foto",video:"🎬 Vídeo",audio:"🎤 Áudio",file:"📎 Arquivo"}[kind];
+  if(await enviar(friend,{text:rotulo,kind,fileName:fileName.slice(0,120),media:await lerDataURL(blob)}))chatAviso("");
+}
+const botaoAcao=()=>{
+  const txt=el("social-texto").value.trim();
+  el("social-acao").textContent=gravador?"⏹ Enviar":txt?"Enviar":"🎤";
+  el("social-acao").setAttribute("aria-label",gravador||txt?"Enviar":"Gravar áudio");
+};
+el("social-texto").addEventListener("input",botaoAcao);
+el("social-mais").onclick=()=>el("social-arquivo").click();
+el("social-arquivo").onchange=async e=>{
+  const file=e.target.files[0],friend=activeFriend;e.target.value="";
+  if(!file||!friend)return;
+  try{
+    if(/^image\/(jpeg|png|webp)$/.test(file.type))await enviarMidia(friend,await reduzirFoto(file),"image",file.name);
+    else await enviarMidia(friend,file,file.type.startsWith("video/")?"video":file.type.startsWith("audio/")?"audio":file.type==="image/gif"?"image":"file",file.name);
+  }catch{chatAviso("Não foi possível preparar esse arquivo.");}
+};
+async function gravar(){
+  const friend=activeFriend;
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    const rec=new MediaRecorder(stream,{audioBitsPerSecond:24000}),partes=[];
+    rec.ondataavailable=e=>partes.push(e.data);
+    const limite=setTimeout(()=>rec.state==="recording"&&rec.stop(),120000);
+    rec.onstop=()=>{
+      clearTimeout(limite);stream.getTracks().forEach(x=>x.stop());gravador=null;botaoAcao();chatAviso("");
+      if(!rec.cancelado)enviarMidia(friend,new Blob(partes,{type:rec.mimeType}),"audio","audio");
+    };
+    rec.start();gravador=rec;botaoAcao();chatAviso("Gravando... toque em ⏹ para enviar.");
+  }catch{chatAviso("Permita o uso do microfone para gravar.");}
+}
+el("social-voltar").addEventListener("click",()=>{if(gravador){gravador.cancelado=true;gravador.stop();}});
+let iniciando=false;
 el("social-form").onsubmit=async e=>{
-  e.preventDefault();const text=el("social-texto").value.trim();if(!text||!activeFriend)return;
-  el("social-texto").value="";
-  try{const cid=pairId(me.uid,activeFriend.uid);await addDoc(collection(db,"chats",cid,"messages"),{senderUid:me.uid,text,createdAt:serverTimestamp()});}
-  catch(err){el("social-chat-status").textContent="Falha ao enviar ("+err.code+").";}
+  e.preventDefault();if(!activeFriend)return;
+  if(gravador){gravador.stop();return;}
+  const text=el("social-texto").value.trim();
+  if(!text){if(!iniciando){iniciando=true;await gravar();iniciando=false;}return;}
+  el("social-texto").value="";botaoAcao();
+  await enviar(activeFriend,{text});
 };
 function subscribeSocial(){
   stopLive();
