@@ -175,7 +175,6 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;po
     <form id="social-form" class="social-compose"><input id="social-texto" maxlength="2000" placeholder="Escreva uma mensagem..." autocomplete="off" aria-label="Mensagem"><button type="submit">Enviar</button></form>
     <p id="social-chat-status" class="social-status" role="status"></p>
   </div>
-  <div class="notice">Para ativar as funções entre aparelhos, o administrador do Firebase precisa habilitar o Cloud Firestore e publicar as regras de segurança que acompanham esta atualização.</div>
 </section>
 <section class="tela" id="engine" hidden>
 <div class="section"><h2>Atlas Engine</h2><span class="tag">ANDROID</span></div>
@@ -544,8 +543,9 @@ async function searchPlayers(){
     showRows("social-resultados",found.map(u=>userCard(u,"Adicionar",async()=>{
       try{
         const ref=doc(db,"friendRequests",me.uid+"_"+u.uid);
-        const old=await getDoc(ref);
-        if(old.exists() && old.data().status==="pending"){status("Você já enviou uma solicitação para essa pessoa.");return;}
+        // Se o pedido ainda não existe, as regras negam a leitura: segue para o envio.
+        const old=await getDoc(ref).catch(()=>null);
+        if(old?.exists() && old.data().status==="pending"){status("Você já enviou uma solicitação para essa pessoa.");return;}
         await setDoc(ref,{senderUid:me.uid,recipientUid:u.uid,status:"pending",createdAt:serverTimestamp()});
         status("Solicitação enviada para "+(u.displayName||"jogador")+".");
       }catch(e){status("Não foi possível enviar. Verifique o Firestore e as regras ("+e.code+").");}
