@@ -106,6 +106,12 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;po
 .social-bubble time{display:block;margin-top:5px;font-size:10px;opacity:.7;text-align:right}
 .social-compose{display:flex;gap:8px;padding:10px;border-top:1px solid #333}
 .social-compose input{min-width:0;flex:1;padding:12px;border-radius:10px;border:1px solid #444;background:#080808;color:#fff}
+#social-form{align-items:center;gap:4px;margin:10px;padding:6px;border:1px solid #3a3a3a;border-radius:999px;background:#212121}
+#social-form #social-texto{flex:1;min-width:0;border:0;background:transparent;color:#fff;padding:10px 6px;font-size:16px}
+#social-form #social-mais,#social-form #social-acao{flex:none;display:grid;place-items:center;width:42px;min-width:42px;height:42px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer}
+#social-form #social-acao.ativo{background:#e12636}
+#social-form button:focus-visible,#social-form:focus-within{outline:2px solid #777}
+#social-form svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -173,7 +179,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;po
   <div id="social-chat" class="social-chat" hidden>
     <div class="social-chat-head"><button type="button" id="social-voltar">←</button><strong id="social-chat-nome">Conversa</strong></div>
     <div id="social-mensagens" class="social-messages"></div>
-    <form id="social-form" class="social-compose"><button type="button" id="social-mais" aria-label="Anexar foto, vídeo ou arquivo">+</button><input type="file" id="social-arquivo" hidden><input id="social-texto" maxlength="2000" placeholder="Escreva uma mensagem..." autocomplete="off" aria-label="Mensagem"><button type="submit" id="social-acao" aria-label="Gravar áudio">🎤</button></form>
+    <form id="social-form" class="social-compose"><button type="button" id="social-mais" aria-label="Anexar foto, vídeo ou arquivo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button><input type="file" id="social-arquivo" hidden><input id="social-texto" maxlength="2000" placeholder="Escreva uma mensagem..." autocomplete="off" aria-label="Mensagem"><button type="submit" id="social-acao" aria-label="Gravar áudio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3.5 3.5 0 0 0-3.5 3.5v5a3.5 3.5 0 0 0 7 0v-5A3.5 3.5 0 0 0 12 3ZM5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></form>
     <p id="social-chat-status" class="social-status" role="status"></p>
   </div>
 </section>
@@ -611,7 +617,8 @@ async function enviarMidia(friend,blob,kind,fileName){
 }
 const botaoAcao=()=>{
   const txt=el("social-texto").value.trim();
-  el("social-acao").textContent=gravador?"⏹ Enviar":txt?"Enviar":"🎤";
+  el("social-acao").innerHTML=gravador?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v10H7z"/></svg>':txt?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3.5 3.5 0 0 0-3.5 3.5v5a3.5 3.5 0 0 0 7 0v-5A3.5 3.5 0 0 0 12 3ZM5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  el("social-acao").classList.toggle("ativo",!!(gravador||txt));
   el("social-acao").setAttribute("aria-label",gravador||txt?"Enviar":"Gravar áudio");
 };
 el("social-texto").addEventListener("input",botaoAcao);
@@ -635,7 +642,7 @@ async function gravar(){
       clearTimeout(limite);stream.getTracks().forEach(x=>x.stop());gravador=null;botaoAcao();chatAviso("");
       if(!rec.cancelado)enviarMidia(friend,new Blob(partes,{type:rec.mimeType}),"audio","audio");
     };
-    rec.start();gravador=rec;botaoAcao();chatAviso("Gravando... toque em ⏹ para enviar.");
+    rec.start();gravador=rec;botaoAcao();chatAviso("Gravando... toque no quadrado para enviar.");
   }catch{chatAviso("Permita o uso do microfone para gravar.");}
 }
 el("social-voltar").addEventListener("click",()=>{if(gravador){gravador.cancelado=true;gravador.stop();}});
